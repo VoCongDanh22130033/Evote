@@ -1,28 +1,23 @@
 package com.nlu.voterservice.security;
 
-
-import jakarta.servlet.Filter;
-import jakarta.servlet.FilterChain;
-import jakarta.servlet.ServletException;
-import jakarta.servlet.ServletRequest;
-import jakarta.servlet.ServletResponse;
+import jakarta.servlet.*;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
 public class JwtFilter implements Filter {
-
   @Override
   public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
       throws IOException, ServletException {
-
     HttpServletRequest req = (HttpServletRequest) request;
-
     String user = req.getHeader("X-User");
 
-    if (user == null) {
-      throw new RuntimeException("Unauthorized");
-    }
+    System.out.println("DEBUG - Voter-Service nhận X-User: " + user); // Thêm dòng này
 
+    if (user == null) {
+      // Đừng throw exception thô, hãy trả về mã lỗi 401
+      ((HttpServletResponse) response).sendError(HttpServletResponse.SC_UNAUTHORIZED, "Missing identity");
+      return;
+    }
     chain.doFilter(request, response);
-  }
-}
+  }}

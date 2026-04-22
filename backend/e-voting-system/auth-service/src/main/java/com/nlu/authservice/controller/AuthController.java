@@ -35,7 +35,7 @@ public class AuthController {
 
     String token = jwtService.generateToken(
         user.getUsername(),
-        user.getRole()
+        user.getRoles().toString()
     );
 
     return new LoginResponse(token);

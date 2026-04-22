@@ -1,79 +1,68 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
+import { useAuth } from "../context/AuthContext";
+import authService from "../services/authService";
 import "../assets/css/profile.css";
 
 const Profile: React.FC = () => {
-    // Giả lập dữ liệu user (Sau này sẽ lấy từ BE hoặc Context)
-    const user = {
-        fullName: "Nguyễn Văn A",
-        username: "vanna_evoting",
-        email: "vanna@example.com",
-        role: "Voter",
-        joinDate: "15/04/2024",
-        votedCount: 5
-    };
+    const { logout } = useAuth();
+    const [profile, setProfile] = useState<any>(null);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        const fetchProfile = async () => {
+            try {
+                // Gọi API lấy profile từ voter-service qua Gateway
+                const data = await authService.getProfile();
+                setProfile(data);
+            } catch (error) {
+                console.error("Lỗi khi tải profile:", error);
+            } finally {
+                setLoading(false);
+            }
+        };
+        fetchProfile();
+    }, []);
+
+    if (loading) return <div className="loading">Đang tải thông tin...</div>;
+    if (!profile) return <div className="error">Không tìm thấy thông tin người dùng.</div>;
 
     return (
         <div className="profile-container">
-
             <main className="profile-main">
                 <div className="profile-card">
-                    {/* Header Profile: Avatar & Tên */}
                     <div className="profile-header">
                         <div className="avatar-circle">
-                            {user.fullName.charAt(0)}
+                            {/* Dùng username để hiển thị Avatar */}
+                            {profile.username?.charAt(0).toUpperCase()}
                         </div>
                         <div className="user-intro">
-                            <h2>{user.fullName}</h2>
-                            <p className="role-badge">{user.role}</p>
+                            {/* Hiển thị Username */}
+                            <h2>{profile.username}</h2>
+                            {/* Hiển thị Role thực tế từ DB */}
+                            <p className="role-badge">{profile.role || "Voter"}</p>
                         </div>
                     </div>
 
-                    {/* Nội dung chi tiết */}
                     <div className="profile-content">
                         <div className="info-section">
-                            <h3>Thông tin cá nhân</h3>
+                            <h3>Thông tin tài khoản</h3>
                             <div className="info-grid">
                                 <div className="info-item">
-                                    <label>Username</label>
-                                    <p>{user.username}</p>
+                                    <label>Email liên lạc</label>
+                                    <p>{profile.email}</p>
                                 </div>
                                 <div className="info-item">
-                                    <label>Email</label>
-                                    <p>{user.email}</p>
-                                </div>
-                                <div className="info-item">
-                                    <label>Ngày tham gia</label>
-                                    <p>{user.joinDate}</p>
-                                </div>
-                                <div className="info-item">
-                                    <label>Số lần đã biểu quyết</label>
-                                    <p>{user.votedCount} cuộc bầu cử</p>
+                                    <label>Tên đăng nhập</label>
+                                    <p>{profile.username}</p>
                                 </div>
                             </div>
                         </div>
 
                         <div className="action-section">
                             <button className="edit-btn">Chỉnh sửa hồ sơ</button>
-                            <button className="logout-btn">Đăng xuất</button>
+                            <button className="logout-btn" onClick={logout}>Đăng xuất</button>
                         </div>
                     </div>
-                </div>
-
-                {/* Phần lịch sử bỏ phiếu gần đây */}
-                <div className="activity-section">
-                    <h3>Hoạt động gần đây</h3>
-                    <ul className="activity-list">
-                        <li>
-                            <span className="dot"></span>
-                            <p>Đã bình chọn cho <b>"Bầu cử Ban chấp hành 2026"</b></p>
-                            <span className="time">2 ngày trước</span>
-                        </li>
-                        <li>
-                            <span className="dot"></span>
-                            <p>Đã thay đổi mật khẩu tài khoản</p>
-                            <span className="time">1 tuần trước</span>
-                        </li>
-                    </ul>
                 </div>
             </main>
         </div>

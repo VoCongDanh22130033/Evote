@@ -27,12 +27,22 @@ class AuthService {
   /**
    * Đăng nhập người dùng
    */
+
   async login(credentials: { username: string; password: string }): Promise<{ user: User; token: string }> {
     try {
       const response = await this.apiClient.post('/auth/login', credentials);
-      const { user, token } = response.data;
 
-      // Lưu token và user info vào localStorage
+      // AuthController chỉ trả về { token: "..." }
+      const { token } = response.data;
+
+      // Tạo object user tạm thời từ thông tin đăng nhập
+      const user: User = {
+        email: "", fullName: "", id: "", role: "",
+        username: credentials.username
+        // roles: [] // Bạn có thể parse JWT để lấy role nếu cần
+      };
+
+      // Lưu vào storage
       localStorage.setItem(this.tokenKey, token);
       localStorage.setItem(this.userKey, JSON.stringify(user));
 
@@ -132,6 +142,18 @@ class AuthService {
       return updatedUser;
     } catch (error: any) {
       const errorMessage = error?.response?.data?.message || 'Cập nhật thông tin thất bại';
+      throw new Error(errorMessage);
+    }
+  }
+  // src/services/authService.ts
+
+  async getProfile(): Promise<any> {
+    try {
+      // Đường dẫn qua Gateway: http://localhost:8080/voter/profile
+      const response = await this.apiClient.get('/voter/profile');
+      return response.data;
+    } catch (error: any) {
+      const errorMessage = error?.response?.data?.message || 'Không thể tải thông tin profile';
       throw new Error(errorMessage);
     }
   }
